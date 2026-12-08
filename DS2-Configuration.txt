@@ -1,0 +1,51 @@
+! DS2 - Right Cisco 2960
+! Fa0/1-2 form Po2 to CORE-SW Fa0/3-4
+! Fa0/10 = Finance PC; Fa0/11 = HR PC 2
+
+enable
+configure terminal
+hostname DS2
+
+! VTP Client
+vtp domain ENTERPRISE
+vtp password cisco123
+vtp version 2
+vtp mode client
+
+! LACP EtherChannel to CORE-SW
+interface range fastEthernet 0/1 - 2
+ switchport mode trunk
+ channel-group 2 mode active
+ no shutdown
+exit
+interface port-channel 2
+ switchport mode trunk
+ no shutdown
+exit
+
+! Finance access port
+interface fastEthernet 0/10
+ switchport mode access
+ switchport access vlan 30
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ no shutdown
+exit
+
+! HR access port
+interface fastEthernet 0/11
+ switchport mode access
+ switchport access vlan 10
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ no shutdown
+exit
+
+end
+write memory

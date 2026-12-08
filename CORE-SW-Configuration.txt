@@ -1,0 +1,61 @@
+! CORE-SW - Cisco 3560
+! Router link: Gi0/1 to R1 Gi0/0
+! Po1: Fa0/1-2 to DS1 Fa0/1-2
+! Po2: Fa0/3-4 to DS2 Fa0/1-2
+
+enable
+configure terminal
+hostname CORE-SW
+
+! VTP Server
+vtp domain ENTERPRISE
+vtp password cisco123
+vtp version 2
+vtp mode server
+
+! Department VLANs
+vlan 10
+ name HR
+exit
+vlan 20
+ name IT
+exit
+vlan 30
+ name FINANCE
+exit
+
+! LACP EtherChannel to DS1
+interface range fastEthernet 0/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+ no shutdown
+exit
+interface port-channel 1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ no shutdown
+exit
+
+! LACP EtherChannel to DS2
+interface range fastEthernet 0/3 - 4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 2 mode active
+ no shutdown
+exit
+interface port-channel 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ no shutdown
+exit
+
+! 802.1Q trunk to router
+interface gigabitEthernet 0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ no shutdown
+exit
+
+end
+write memory
